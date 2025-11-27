@@ -1,0 +1,49 @@
+name: AI PR Reviewer
+
+# Trigger this workflow whenever a Pull Request is opened or updated (synchronized)
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+# Permissions needed to read code and write comments
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review_pr:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 1. Check out the repository code
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      # 2. Set up Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      # 3. Install the libraries our script needs
+      - name: Install Dependencies
+        run: |
+          pip install requests pygithub
+
+      # 4. Run the Python script
+      - name: Run AI Reviewer
+        env:
+          # GitHub automatically provides this token
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
+          # These secrets must be set in your Repo Settings > Secrets and variables > Actions
+          AZURE_OPENAI_ENDPOINT: ${{ secrets.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+          
+          # We can hardcode these or use secrets if preferred
+          AZURE_OPENAI_DEPLOYMENT: "gpt-4o-mini"
+          AZURE_OPENAI_API_VERSION: "2024-05-01-preview"
+          
+          # Pass the PR number from the event context
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python pr_review.py
