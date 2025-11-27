@@ -26,6 +26,5 @@ End-to-End-Fault-Tolerant-GenAI-Agent-System/
 ├── README.md                  # Documentation
 │
 └── ... other files
-```
 
 
