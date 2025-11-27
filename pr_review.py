@@ -74,8 +74,17 @@ def main():
     print(f"Processing PR #{pr_number}: {pr.title}")
 
     # 3. Get the Diff (the changes)
-    # We use requests to fetch the raw diff text because PyGithub's diff access can be complex
-    diff_resp = requests.get(pr.diff_url, headers={"Authorization": f"token {github_token}"})
+    # We use the GitHub API directly to fetch the diff content
+    # This is more reliable than pr.diff_url for private repos or Actions
+    print(f"Fetching diff for PR #{pr_number}...")
+    diff_url = pr.url  # This is the API URL, e.g., https://api.github.com/repos/owner/repo/pulls/1
+    
+    headers = {
+        "Authorization": f"token {github_token}",
+        "Accept": "application/vnd.github.v3.diff" # Request the diff format
+    }
+    
+    diff_resp = requests.get(diff_url, headers=headers)
     diff_resp.raise_for_status()
     diff_content = diff_resp.text
 
