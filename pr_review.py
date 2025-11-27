@@ -32,7 +32,7 @@ def get_review_from_openai(diff_content):
     4. Clarity and readability.
 
     Be concise, constructive, and encouraging. 
-    If the code looks good, simply say "LGTM! (Looks Good To Me)" and mention one nice thing about it.
+    If the code looks good, simply say "Looks good! You are hired 😉 " and mention one nice thing about it.
     Format your response in Markdown.
     """
     
@@ -59,7 +59,7 @@ def get_review_from_openai(diff_content):
 def main():
     # 1. Read environment variables injected by GitHub Actions
     github_token = os.getenv("GITHUB_TOKEN")
-    repo_name = os.getenv("GITHUB_REPOSITORY") # e.g., "username/repo-name"
+    repo_name = os.getenv("GITHUB_REPOSITORY")
     pr_number = os.getenv("PR_NUMBER")
 
     if not github_token or not repo_name or not pr_number:
@@ -83,7 +83,9 @@ def main():
         "Authorization": f"token {github_token}",
         "Accept": "application/vnd.github.v3.diff" # Request the diff format
     }
-    
+
+    # Fetch the diff content using the GitHub API
+    # so that the AI can read them
     diff_resp = requests.get(diff_url, headers=headers)
     diff_resp.raise_for_status()
     diff_content = diff_resp.text
