@@ -12,14 +12,14 @@ app = FastAPI(
 )
 
 
-# 1) Define the allowed statuses for tickets
+# Define the allowed statuses for tickets
 class TicketStatus(str, Enum):
     OPEN = "OPEN"
     RESOLVED = "RESOLVED"
     CLOSED = "CLOSED"
 
 
-# 2) Base model for a ticket (what a ticket contains)
+# Base model for a ticket (what data is needed to make a new ticket)
 class TicketBase(BaseModel):
     title: str
     description: str
@@ -28,12 +28,12 @@ class TicketBase(BaseModel):
     comments: Optional[str] = None # additional comments
 
 
-# 3) Model for creating a ticket (same as base)
+# Model for creating a ticket (same as base)
 class TicketCreate(TicketBase):
     pass
 
 
-# 4) Model for updating a ticket (all fields optional)
+# Model for updating a ticket (all fields optional)
 class TicketUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
@@ -42,23 +42,24 @@ class TicketUpdate(BaseModel):
     comments: Optional[str] = None
 
 
-# 5) Complete ticket model, including id and timestamps
+# Full ticket model, including id and timestamps
 class Ticket(TicketBase):
     id: int
     created: datetime
     updated: datetime
 
 
-# 6) In-memory "database": a dictionary + a counter for new ids
+# In-memory "database": a dictionary + a counter for new ids
 tickets_db: Dict[int, Ticket] = {}
 next_ticket_id: int = 1
 
 
-# 7) Endpoint to create a new ticket
+# Endpoint to create a new ticket
 @app.post("/tickets", response_model=Ticket, status_code=201)
 def create_ticket(ticket_data: TicketCreate):
     """
-    Creates a new ticket.
+    Creates a new ticket by assigning ID,
+    setting created/updated timestamps, and storing it in local memory.
     """
     global next_ticket_id
 
@@ -76,7 +77,7 @@ def create_ticket(ticket_data: TicketCreate):
     return ticket
 
 
-# 8) Endpoint to get all tickets (with optional status filter)
+# Endpoint to get all tickets (with optional status filter)
 @app.get("/tickets", response_model=List[Ticket])
 def list_tickets(status: Optional[TicketStatus] = None):
     """
@@ -93,7 +94,7 @@ def list_tickets(status: Optional[TicketStatus] = None):
     return tickets
 
 
-# 9) Endpoint to get a single ticket by id
+# Endpoint to get a single ticket by id
 @app.get("/tickets/{ticket_id}", response_model=Ticket)
 def get_ticket(ticket_id: int):
     """
@@ -106,7 +107,7 @@ def get_ticket(ticket_id: int):
     return ticket
 
 
-# 10) Endpoint to update an existing ticket
+# Endpoint to update an existing ticket
 @app.put("/tickets/{ticket_id}", response_model=Ticket)
 def update_ticket(ticket_id: int, update_data: TicketUpdate):
     """
@@ -146,7 +147,7 @@ def update_ticket(ticket_id: int, update_data: TicketUpdate):
     return updated_ticket
 
 
-# 11) Endpoint to delete a ticket
+# Endpoint to delete a ticket
 @app.delete("/tickets/{ticket_id}", status_code=204)
 def delete_ticket(ticket_id: int):
     """

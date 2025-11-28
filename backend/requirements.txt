@@ -1,0 +1,5 @@
+fastapi #to create the api
+uvicorn[standard] #to serve the api
+pydantic #data validation
+requests #http client for agent
+PyGithub #for pr review bot
